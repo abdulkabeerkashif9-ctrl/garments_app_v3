@@ -15,7 +15,10 @@ from frappe.utils import flt, getdate, nowdate
 #   (custom_towel_costing_sheet) -> Raw Materials table rows whose Article
 #   (`item`) is this row's Item:
 #       qty = Yarn Required in (Lbs) x AB Qty of the row (custom_ab_qty;
-#             the row's Qty when AB Qty is empty)
+#             the row's Qty when AB Qty is empty) x wastage factor
+#   Wastage factor = (1 + dyeing wastage %) x (1 + weaving wastage %) of the
+#   Finish Item row of that Towel Costing Sheet - the same compounding the
+#   sheet uses for Greige Weight, so the request covers greige, not just finish weight.
 #   Summed per yarn (Raw Material) across all rows.
 #
 # Trims & Accessories:
@@ -151,14 +154,23 @@ def _yarn_requirements(so):
 		tcs = _get_tcs(row, cache)
 		if not tcs:
 			continue
+		factor = _wastage_factor(tcs, row.item_code)
 		for m in tcs.get("materials") or []:
 			if m.item != row.item_code or not m.raw_material:
 				continue
-			# AB Qty (A Qty + B Qty %), else the plain Qty for rows that have none
-			qty = flt(m.yarn_required_in_lbs) * (flt(row.get("custom_ab_qty")) or flt(row.qty))
+			# AB Qty (A Qty + B Qty %), else the plain Qty for rows that have none; plus dyeing + weaving wastage
+			qty = flt(m.yarn_required_in_lbs) * (flt(row.get("custom_ab_qty")) or flt(row.qty)) * factor
 			if qty:
 				required[m.raw_material] = required.get(m.raw_material, 0) + qty
 	return required
+
+
+def _wastage_factor(tcs, item_code):
+	"""(1 + dyeing %) x (1 + weaving %) from the first Finish Item row of the sheet for this article; 1 when none."""
+	for f in tcs.get("finish_item_towel_costing") or []:
+		if f.article == item_code:
+			return (1 + flt(f.dyeing_wastage_percent) / 100) * (1 + flt(f.weaving_wastage_percet) / 100)
+	return 1.0
 
 
 def _trims_requirements(so):
