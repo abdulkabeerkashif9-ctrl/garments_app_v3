@@ -182,6 +182,7 @@ def _trims_requirements(so):
 	row. A trim that belongs to a specific Finish Item is counted once for that Finish Item, a trim with no Finish
 	Item (and no Color) only on the first row of the group."""
 	from garments_app_v3.events.sales_order_dyeing_calc import assortment_group_key
+	from garments_app_v3.events.towel_costing_totals import trim_gross_qty
 
 	required = {}
 	cache = {}
@@ -244,7 +245,8 @@ def _trims_requirements(so):
 				# "Per Pcs", or no Consumption Unit set.
 				basis = a_qty
 
-			qty = flt(t.gross_qty) * basis
+			# Gross Qty is saved by the sheet; sheets saved before that was fixed have 0 -> work it out here
+			qty = (flt(t.gross_qty) or trim_gross_qty(t)) * basis
 			if qty:
 				required[t.item_code] = required.get(t.item_code, 0) + qty
 

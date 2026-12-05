@@ -75,6 +75,16 @@ def trim_amount(row):
 	return qty * flt(row.rate)
 
 
+def trim_gross_qty(row):
+	"""Gross Qty = Consumed Qty x (1 + Wastage %); with Meters per Default UOM, Consumed Qty (meters) is first converted
+	into purchase units (cones). Same formula as the form's live preview."""
+	meters = flt(row.get("meters_per_default_uom"))
+	if not meters and row.get("item_code"):
+		meters = flt(frappe.db.get_value("Item", row.item_code, "custom_meters_per_default_uom"))
+	qty = flt(row.get("consumed_qty")) / meters if meters else flt(row.get("consumed_qty"))
+	return qty * (1 + flt(row.get("wastage_percent")) / 100)
+
+
 def amount_per_piece(row, divisors):
 	"""Per Ctn trims: carton cost / Pcs per Ctn of the Finish Item; Per Pack trims: pack cost / Pcs per Pack; every
 	other trim: its Amount. `divisors` = {Finish Item: {"Per Ctn": pcs per ctn, "Per Pack": pcs per pack}}."""
@@ -118,6 +128,7 @@ def compute_costing_totals(doc, method=None):
 		if row.item_code and not row.rate:
 			row.rate = get_most_recent_item_price(row.item_code) or 0
 		row.amount = trim_amount(row)
+		row.gross_qty = trim_gross_qty(row)
 	divisors = {}
 	for r in doc.get("finish_item_towel_costing") or []:
 		if r.article and r.article not in divisors:
