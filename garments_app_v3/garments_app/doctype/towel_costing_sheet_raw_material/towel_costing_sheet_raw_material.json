@@ -63,7 +63,7 @@
    "in_list_view": 1,
    "label": "Yarn Required in (Lbs)",
    "read_only": 1,
-   "description": "Finish weight of the article (lbs per piece) x Ratio %."
+   "description": "= Finish Weight (lbs per piece) x Ratio %"
   },
   {
    "columns": 1,
@@ -90,7 +90,7 @@
    "read_only": 1,
    "in_list_view": 1,
    "columns": 1,
-   "description": "= Price x Yarn Required in (Lbs) - cost of this yarn in one piece (Ratio is already inside Yarn Required)."
+   "description": "= Price x Yarn Required in (Lbs)"
   }
  ],
  "index_web_pages_for_search": 1,

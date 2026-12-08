@@ -67,7 +67,7 @@
   },
   {
    "default": "0",
-   "description": "Required Width / Product Size Width ",
+   "description": "Required Width / Product Size Width",
    "fieldname": "per_pcs_width",
    "fieldtype": "Data",
    "in_list_view": 1,
@@ -90,7 +90,7 @@
    "label": "Required Pcs"
   },
   {
-   "description": "Per Pcs Length  *  Required Pcs",
+   "description": "Per Pcs Length * Required Pcs",
    "fieldname": "required_fabric",
    "fieldtype": "Data",
    "in_list_view": 1,

@@ -33,8 +33,7 @@
    "fieldname": "gsm",
    "fieldtype": "Float",
    "in_list_view": 1,
-   "label": "GSM",
-   "description": "2026-09-28 (feature v3) - moved here from the Raw Materials table (GSM is a property of the finish article, not of each yarn row)."
+   "label": "GSM"
   },
   {
    "fieldname": "uom",
@@ -115,14 +114,12 @@
   {
    "fieldname": "pcs_per_ctn",
    "fieldtype": "Float",
-   "label": "Pcs / Ctn",
-   "description": "Pieces in one carton. The cost of Per Ctn trims is divided by this number to get their cost per piece."
+   "label": "Pcs / Ctn"
   },
   {
    "fieldname": "pcs_per_pack",
    "fieldtype": "Float",
-   "label": "Pcs / Pack",
-   "description": "Pieces in one pack. The cost of Per Pack trims is divided by this number to get their cost per piece."
+   "label": "Pcs / Pack"
   }
  ],
  "index_web_pages_for_search": 1,

@@ -25,8 +25,7 @@
    "fieldtype": "Link",
    "label": "Finish Item",
    "options": "Item",
-   "in_list_view": 1,
-   "description": "Pick the same Finish Item used in the Finish Item table above. Not restricted to that table's rows yet - flagged as a follow-up (needs the parent Towel Costing Sheet's own client script to wire a live filter)."
+   "in_list_view": 1
   },
   {
    "fieldname": "item_group",
@@ -75,8 +74,7 @@
    "fieldname": "meters_per_default_uom",
    "fieldtype": "Float",
    "label": "Meters Per Default UOM",
-   "read_only": 1,
-   "description": "Fetched from the Item's Meters per Default UOM. When set (> 0), Gross Qty converts Consumed Qty (meters) into purchase units before adding wastage; when blank/0, Gross Qty is just Consumed Qty inflated by Wastage %."
+   "read_only": 1
   },
   {
    "default": "0",
@@ -85,31 +83,28 @@
    "label": "Gross Qty",
    "read_only": 1,
    "in_list_view": 1,
-   "description": "2026-09-28 (feature v3) - judgment call on your formula (it read as inverted/ambiguous - flagged in CHANGES and towel_costing_totals.py): if Meters Per Default UOM is set, Gross Qty = (Consumed Qty / Meters Per Default UOM) x (1 + Wastage % / 100); otherwise Gross Qty = Consumed Qty x (1 + Wastage % / 100). Tell me if it should work differently."
+   "description": "= Consumed Qty x (1 + Wastage %); with Meters Per Default UOM: (Consumed Qty / Meters Per Default UOM) x (1 + Wastage %)"
   },
   {
    "fieldname": "rate",
    "fieldtype": "Currency",
    "label": "Rate",
    "read_only": 1,
-   "in_list_view": 1,
-   "description": "Fetched from that Item's most recently dated Item Price when Item Code is set - not filtered to a specific Price List."
+   "in_list_view": 1
   },
   {
    "fieldname": "amount",
    "fieldtype": "Currency",
    "label": "Amount",
    "read_only": 1,
-   "in_list_view": 1,
-   "description": "= Consumed Qty x Rate; when the Item has Meters per Default UOM (thread: 5000 m per Cone) the Consumed Qty in meters is first converted into default UOM units, so Amount = Consumed Qty / Meters per Default UOM x Rate."
+   "in_list_view": 1
   },
   {
    "fieldname": "color",
    "fieldtype": "Link",
    "options": "Color",
    "label": "Color",
-   "in_list_view": 1,
-   "description": "Leave empty for all colors. Fill it for a trim used only on that color, e.g. Thread Blue -> Blue."
+   "in_list_view": 1
   },
   {
    "fieldname": "amount_per_pc",
@@ -117,7 +112,7 @@
    "label": "Amount/Pcs",
    "read_only": 1,
    "in_list_view": 1,
-   "description": "Cost of this trim in ONE piece: Per Ctn trims = Amount / Pcs per Ctn, Per Pack trims = Amount / Pcs per Pack (Article Details); every other trim = Amount."
+   "description": "= Amount / Pcs per Ctn, Per Pack trims = Amount / Pcs per Pack (Article Details); every other trim = Amount"
   }
  ],
  "index_web_pages_for_search": 1,
