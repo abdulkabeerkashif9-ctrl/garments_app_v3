@@ -101,7 +101,7 @@
    "fieldtype": "Currency",
    "label": "Dyeing Charges/Pcs",
    "in_list_view": 1,
-   "description": "= Dyeing Charges/LBS x greige weight of one piece in LBS",
+   "description": "= Dyeing Charges/LBS x (finish weight + Dyeing Wastage %) of one piece in LBS",
    "read_only": 1
   },
   {
@@ -109,7 +109,7 @@
    "fieldtype": "Currency",
    "label": "Weaving Charges/Pcs",
    "in_list_view": 1,
-   "description": "= Weaving Charges/LBS x greige weight of one piece in LBS",
+   "description": "= Weaving Charges/LBS x (finish weight + Dyeing Wastage %) of one piece in LBS",
    "read_only": 1
   },
   {

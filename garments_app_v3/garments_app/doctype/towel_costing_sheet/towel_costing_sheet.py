@@ -32,21 +32,19 @@ class TowelCostingSheet(Document):
 		doc.setup_materials()
 		doc.save()
 
-	def before_save(self):
-		# ratio is validated per article now that one sheet can carry
-		# multiple articles (Finish Item Towel Costing table) - each
-		# article's raw material rows must total 100 on their own.
-		articles = [d.article for d in (self.finish_item_towel_costing or []) if d.article]
+	def before_submit(self):
+		# a draft can be saved with any ratio; submission needs every article's raw material rows to total 100
+		missing = []
 		materials = self.materials or []
-
-		for article in articles:
+		for article in dict.fromkeys(d.article for d in (self.finish_item_towel_costing or []) if d.article):
 			total = sum(flt(m.ratio) for m in materials if m.item == article)
 			if abs(total - 100) > 0.001:
-				frappe.throw(
-					_("You haven't defined correct ratio for article {0}. Ratio must total 100 (currently {1}).").format(
-						article, total
-					)
-				)
+				missing.append(_("{0} (ratio total {1})").format(article, total))
+		if missing:
+			frappe.throw(
+				_("Cannot submit: ratio must total 100 for every finish item. Not defined for: {0}").format(", ".join(missing)),
+				title=_("Ratio not defined"),
+			)
 
 
 @frappe.whitelist()

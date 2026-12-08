@@ -19,20 +19,24 @@ frappe.ui.form.on('Towel Costing Sheet', {
 
 	before_save: function(frm){
 		sync_costing_total(frm)
-		let articles = (frm.doc.finish_item_towel_costing || [])
-			.map(d => d.article)
-			.filter(a => a)
+	},
+
+	// a draft can be saved with any ratio; submission needs every article's raw material rows to total 100
+	before_submit: function(frm){
 		let materials = frm.doc.materials || []
-
-		for (let article of articles) {
-			let total = materials
-				.filter(m => m.item === article)
-				.reduce((sum, m) => sum + flt(m.ratio), 0)
-
+		let missing = []
+		;[...new Set((frm.doc.finish_item_towel_costing || []).map(d => d.article).filter(a => a))].forEach(article => {
+			let total = materials.filter(m => m.item === article).reduce((sum, m) => sum + flt(m.ratio), 0)
 			if (Math.abs(total - 100) > 0.001) {
-				frappe.validated = false
-				frappe.throw(__("You haven't defined correct ratio for article {0}. Ratio must total 100 (currently {1}).", [article, total]))
+				missing.push(__("{0} (ratio total {1})", [article, total]))
 			}
+		})
+		if (missing.length) {
+			frappe.validated = false
+			frappe.throw({
+				title: __("Ratio not defined"),
+				message: __("Cannot submit: ratio must total 100 for every finish item. Not defined for: {0}", [missing.join(", ")])
+			})
 		}
 	},
 	width: function(frm) {
@@ -521,8 +525,8 @@ function sync_costing_total(frm){
 		let wastage_total_percent = flt(f.dyeing_wastage_percent) + flt(f.weaving_wastage_percet)
 		let wastage_amount = yarn_pc * wastage_total_percent / 100
 		let trims_charges = flt(trims_by_item[f.article])
-		// greige weight of one piece in LBS (Gram -> g / 1000 x 2.2046, LBS/Dozen -> / 12)
-		let lbs = f.uom === "LBS/Dozen" ? flt(f.greige_weight) / 12 : flt(f.greige_weight) / 1000 * 2.2046
+		// weaving / dyeing charges run on the finish weight of one piece in LBS (Gram -> g / 1000 x 2.2046, LBS/Dozen -> / 12) + dyeing wastage %
+		let lbs = (f.uom === "LBS/Dozen" ? flt(f.finish_weight) / 12 : flt(f.finish_weight) / 1000 * 2.2046) * (1 + flt(f.dyeing_wastage_percent) / 100)
 		let dyeing_pc = flt(row.dyeing_charges) * lbs
 		let weaving_pc = flt(row.weaving_charges) * lbs
 

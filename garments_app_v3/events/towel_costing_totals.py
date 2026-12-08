@@ -163,7 +163,8 @@ def compute_costing_totals(doc, method=None):
 			flt(finish_row.dyeing_wastage_percent) + flt(finish_row.weaving_wastage_percet) if finish_row else 0
 		)
 		wastage_amount = yarn_pc * wastage_total_percent / 100
-		lbs = greige_lbs_per_pc(finish_row)
+		# Weaving / Dyeing charges per piece run on the finish weight + dyeing wastage % (not on the greige weight)
+		lbs = finish_lbs_per_pc(finish_row) * (1 + flt(finish_row.dyeing_wastage_percent) / 100) if finish_row else 0.0
 
 		row.yarn_rate = yarn_rate
 		row.yarn_cost_per_pc = yarn_pc
