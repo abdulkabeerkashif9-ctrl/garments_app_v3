@@ -29,6 +29,23 @@
    "options": "Towel Costing Sheet Costing Total",
    "insert_after": "costing_total_section",
    "dt": "Towel Costing Sheet"
+  },
+  {
+   "fieldname": "actual_charges_section",
+   "fieldtype": "Section Break",
+   "label": "Actual Charges",
+   "insert_after": "costing_total",
+   "dt": "Towel Costing Sheet",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "actual_charges",
+   "fieldtype": "Table",
+   "label": "Actual Charges",
+   "options": "Towel Costing Sheet Actual Charge",
+   "insert_after": "actual_charges_section",
+   "dt": "Towel Costing Sheet",
+   "allow_on_submit": 1
   }
  ],
  "custom_perms": [],
