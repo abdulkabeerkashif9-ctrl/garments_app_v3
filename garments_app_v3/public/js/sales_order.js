@@ -15,7 +15,6 @@ frappe.ui.form.on('Sales Order', {
 		}
 
 		if (frm.doc.docstatus === 1) {
-			frm.add_custom_button(__("Create Dyeing Contract"), () => create_dyeing_contract(frm));
 
 			// 2026-09-15 (feature v3) - "In Sales Order, Create Weaving
 			// Contract button is needed in Sales Order" (your words).
@@ -24,7 +23,23 @@ frappe.ui.form.on('Sales Order', {
 			// existing "Get Items From > Sales Order" button to pull the
 			// actual item/BOM rows, rather than duplicating that fetch
 			// logic here.
-			frm.add_custom_button(__("Weaving Contract"), () => create_weaving_contract(frm));
+			// all contracts under one "Create Contract" dropdown
+			frm.add_custom_button(__("Weaving Contract"), () => create_weaving_contract(frm), __("Create Contract"));
+			frm.add_custom_button(__("Fabric Dyeing Contract"), () => create_dyeing_contract(frm), __("Create Contract"));
+			// Yarn Dyeing Contract: only when a TCS of this order has a Dyeing Type other than Solid
+			frappe.call({
+				method: "mjfsd_v3.loom_production.events.create_dyeing_contract.has_non_solid_dyeing",
+				args: { sales_order: frm.doc.name },
+				callback: (r) => {
+					if (r.message) {
+						frm.add_custom_button(
+							__("Yarn Dyeing Contract"),
+							() => create_yarn_dyeing_contract(frm),
+							__("Create Contract")
+						);
+					}
+				}
+			});
 
 			// 2026-09-26 - "Create Material Request" dropdown: Yarn (TCS Raw
 			// Materials x Sales Order Qty) and Trims & Accessories (TCS
@@ -221,6 +236,21 @@ function create_dyeing_contract(frm) {
 			let doc = r.message;
 			frappe.model.sync(doc);
 			frappe.set_route("Form", doc.doctype, doc.name);
+		}
+	});
+}
+
+function create_yarn_dyeing_contract(frm) {
+	frappe.call({
+		method: "mjfsd_v3.loom_production.events.create_dyeing_contract.create_yarn_dyeing_contract_from_sales_order",
+		args: { sales_order: frm.doc.name },
+		freeze: true,
+		callback: (r) => {
+			if (!r.message) {
+				return;
+			}
+			frappe.model.sync(r.message);
+			frappe.set_route("Form", r.message.doctype, r.message.name);
 		}
 	});
 }

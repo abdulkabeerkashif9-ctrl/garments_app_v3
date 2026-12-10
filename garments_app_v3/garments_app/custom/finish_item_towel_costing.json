@@ -11,7 +11,7 @@
    "fieldname": "custom_dyeing_type",
    "fieldtype": "Select",
    "label": "Dyeing Type",
-   "options": "\nSolid\nStripe\nYarn Dyed",
+   "options": "\nSolid\nStripe\nYarn Dyed\nWeft Insertion",
    "insert_after": "custom_dyeing_wastage_percent",
    "dt": "Finish Item Towel Costing"
   },
