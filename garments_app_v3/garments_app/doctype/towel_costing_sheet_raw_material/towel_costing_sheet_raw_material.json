@@ -9,6 +9,7 @@
   "item",
   "for",
   "raw_material",
+  "color",
   "price",
   "ratio",
   "yarn_required_in_lbs",
@@ -91,6 +92,13 @@
    "in_list_view": 1,
    "columns": 1,
    "description": "= Price x Yarn Required in (Lbs)"
+  },
+  {
+   "fieldname": "color",
+   "fieldtype": "Link",
+   "label": "Color",
+   "options": "Color",
+   "in_list_view": 1
   }
  ],
  "index_web_pages_for_search": 1,
